@@ -20,6 +20,7 @@ const TOOLBOX = [
   { name: 'Coroutines', match: ['Coroutines'] },
   { name: 'KernelSU modules', match: [] },
   { name: 'JavaScript', match: ['JavaScript', 'WebExtension'] },
+  { name: 'Python', match: ['Python'] },
   { name: 'QML & KDE Plasma', match: ['QML', 'KDE Plasma', 'Plasma 6'] },
 ]
 

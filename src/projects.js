@@ -7,7 +7,8 @@
 //   platforms    these become the filter buttons above the cards
 //   tech         small tags at the bottom of the card
 //   visual       animation at the top of the card, one of:
-//                gauge, rings, wave, timetable, beads, dns, widget, panel, glass, spring
+//                gauge, rings, wave, timetable, beads, dns, widget, panel, glass, spring,
+//                karaoke, wisp, chatSpring, radio, scale, codexPanel
 //                (leave it out for a plain monogram of the project name)
 //   featured     true = the card is twice as wide on large screens
 //   slug + page  the project's own page at /<slug>; the card links there. Stars, releases,
@@ -89,6 +90,114 @@ export const projects = [
       ],
       note: 'Bring your own API key. AI research and photo analysis use the provider you pick, and your diary stays on the phone.',
       license: 'PolyForm Noncommercial',
+    },
+  },
+  {
+    name: 'Wisp',
+    description:
+      'A live voice assistant for Android with Grok Voice, OpenAI Realtime, Gemini Live and 30+ phone actions.',
+    github: 'https://github.com/david-x3d/wisp',
+    platforms: ['Android'],
+    tech: ['Kotlin', 'Jetpack Compose', 'M3 Expressive'],
+    visual: 'wisp',
+    slug: 'wisp',
+    page: {
+      tagline: 'A voice assistant that actually listens.',
+      intro:
+        'Live voice conversations through Grok Voice, OpenAI Realtime or Gemini Live, wired into your phone as the system assistant. Instant barge-in, word-by-word transcripts and over thirty real device actions.',
+      features: [
+        {
+          title: 'System-level overlay',
+          text: 'Replaces Gemini on the power button, corner swipe or assist gesture, plus a Quick Settings tile and home-screen widget.',
+          screen: '/projects/wisp/overlay.webp',
+        },
+        {
+          title: 'Pick your voice provider',
+          text: 'Switch between Grok Voice, OpenAI Realtime and Google Gemini Live with your own API key and per-conversation cost tracking.',
+          screen: '/projects/wisp/provider.webp',
+        },
+        {
+          title: 'Built for real phone actions',
+          text: 'Over 30 tools covering timers, calendar, calls, SMS, WhatsApp, Telegram, Signal direct reply, device settings, media and screen reading.',
+          screen: '/projects/wisp/onboarding.webp',
+        },
+        {
+          title: 'Personal from the start',
+          text: 'Give it a name, talk in English or German, interrupt mid-sentence with echo cancellation, and search your local transcript history.',
+          screen: '/projects/wisp/name.webp',
+        },
+      ],
+      specs: [
+        { value: 3, label: 'voice engines', note: 'Grok Voice, OpenAI Realtime and Google Gemini Live.' },
+        { value: 30, suffix: '+', label: 'phone actions', note: 'Calendar, messaging, timers, media, settings and screen reading.' },
+        { value: 2, label: 'languages', note: 'English and German UI.' },
+        { value: 'Live', label: 'barge-in', note: 'Buffered mic input during connection and instant interruption.' },
+      ],
+      requirements: [
+        ['Phone', 'Android 12 or newer'],
+        ['Optional', 'Shizuku for extra system actions'],
+        ['AI features', 'Your own Grok, OpenAI or Gemini API key'],
+      ],
+      note: 'Bring your own API key. Conversations stay local on your phone, and you can track minutes and estimated cost per session.',
+      license: 'MIT',
+    },
+  },
+  {
+    name: 'Karaoke',
+    description:
+      'A cinematic karaoke stage for the browser. Stream Spotify Premium with syllable-synced lyrics from Apple Music, AMLL, Unison and LRCLIB.',
+    github: 'https://github.com/david-x3d/karaoke',
+    platforms: ['Browser'],
+    tech: ['JavaScript', 'Node.js'],
+    visual: 'karaoke',
+    slug: 'karaoke',
+    page: {
+      tagline: 'A cinematic karaoke stage in your browser.',
+      intro:
+        'Play original recordings through Spotify Premium or drop in local audio files, and sing along to syllable-synced lyrics with held-note swells, duets, background vocals and a full-screen TV stage mode. Plain ES modules with zero build step.',
+      preview: {
+        src: '/projects/karaoke/stage.webp',
+        alt: 'Full-screen karaoke stage with glowing syllable-synced lyrics over blurred album art',
+        frame: 'browser',
+        url: '127.0.0.1:8888',
+      },
+      features: [
+        {
+          title: 'Syllable-by-syllable glow',
+          text: 'Uses the best timing available (syllable, word, line or plain) without faking timings, with held-note swells, duet sides and instrumental break countdowns.',
+          screen: '/projects/karaoke/stage.webp',
+          frame: 'plain',
+        },
+        {
+          title: 'Party queue',
+          text: 'Add singer names, drag to reorder, play next, undo skips and show full-screen "Anna, you\'re up!" transition cards between songs.',
+          screen: '/projects/karaoke/queue.webp',
+          frame: 'plain',
+        },
+        {
+          title: 'Instant search and local files',
+          text: 'Search Spotify tracks directly or drag-and-drop local audio files, with translations, romanization and a per-song ±50 ms sync nudge.',
+          screen: '/projects/karaoke/search.webp',
+          frame: 'plain',
+        },
+      ],
+      specs: [
+        { value: 4, label: 'lyric sources', note: 'Apple Music, AMLL, Unison and LRCLIB, picked by best timing.' },
+        { value: 50, suffix: ' ms', label: 'sync nudge', note: 'High-precision playback clock with per-song offset tuning.' },
+        { value: 0, label: 'npm dependencies', note: 'Plain ES modules and a tiny Node.js server with no build step.' },
+        { value: 'TV', label: 'stage mode', note: 'Full-screen view with auto-hiding controls and singer handoff cards.' },
+      ],
+      install: [
+        {
+          label: 'Clone and run',
+          code: 'git clone https://github.com/david-x3d/karaoke.git\ncd karaoke\n./start.sh',
+        },
+      ],
+      requirements: [
+        ['Runtime', 'Node.js 18 or newer'],
+        ['Playback', 'Spotify Premium + free Developer Client ID, or local audio files'],
+      ],
+      note: 'Runs completely locally on 127.0.0.1:8888 with launchers for Linux (start.sh) and Windows (start.bat).',
     },
   },
   {
@@ -305,6 +414,59 @@ export const projects = [
     },
   },
   {
+    name: 'BeamNG Spotify Radio',
+    description:
+      "Control Spotify from inside BeamNG.drive and hear it spatialized through your car's speakers on Linux and Windows.",
+    github: 'https://github.com/david-x3d/BeamNG-Spotify-Radio',
+    platforms: ['Linux', 'Windows'],
+    tech: ['JavaScript', 'Lua', 'Python'],
+    visual: 'radio',
+    slug: 'beamng-spotify-radio',
+    page: {
+      tagline: 'Spotify, playing through your car stereo.',
+      intro:
+        "An in-game Spotify remote and 3D spatial audio bridge for BeamNG.drive. Browse playlists, search tracks and control playback from the cockpit while the music plays in full stereo inside the cabin and muffles as soon as you step outside.",
+      features: [
+        {
+          title: '3D cabin acoustics',
+          text: 'Full stereo inside the car, muffled from exterior cameras, and quiet when the engine is off.',
+        },
+        {
+          title: 'In-game Spotify remote',
+          text: 'Track info, album art, progress, playback controls, plus search, playlists, liked songs and saved albums.',
+        },
+        {
+          title: 'Car speaker EQ and boost',
+          text: 'Optional car speaker EQ filter and up to 200% volume boost with a soft limiter so it cuts through engine noise.',
+        },
+        {
+          title: 'Ignition-aware pause',
+          text: 'Automatically pauses and resumes when you shut off the engine, step out to walk, or pause the game.',
+        },
+        {
+          title: 'Wheel and key bindings',
+          text: 'Map play/pause, skip and volume straight to your keyboard or steering-wheel buttons.',
+        },
+        {
+          title: 'Linux and Windows',
+          text: 'A lightweight local Python helper captures Spotify audio over PipeWire, PulseAudio or Windows loopback.',
+        },
+      ],
+      specs: [
+        { value: 200, suffix: '%', label: 'volume boost', note: 'With a soft limiter and optional car-speaker EQ.' },
+        { value: 2, label: 'operating systems', note: 'Linux (PipeWire / PulseAudio) and Windows 10/11.' },
+        { value: '3D', label: 'spatial audio', note: 'Shifts between crisp cabin stereo and muffled exterior sound.' },
+        { value: 'Auto', label: 'ignition sync', note: 'Pauses when the engine stops, you exit the car, or the game pauses.' },
+      ],
+      requirements: [
+        ['Game', 'BeamNG.drive 0.40'],
+        ['Account', 'Spotify Premium'],
+        ['OS', 'Linux (PipeWire / PulseAudio) or Windows 10/11'],
+      ],
+      note: "Uses a local Python helper (helper.py) to capture Spotify audio and proxy web requests, since BeamNG's in-game UI is sandboxed.",
+    },
+  },
+  {
     name: 'adns-controld',
     description: "Manage Control D and NextDNS from your phone, with native control over Android's Private DNS.",
     github: 'https://github.com/david-x3d/adns-controld',
@@ -358,6 +520,57 @@ export const projects = [
       ],
       note: 'Started from ADNS by Eyal Meirom and keeps its Private DNS client and NextDNS integration. Not affiliated with Control D or NextDNS.',
       license: 'MIT',
+    },
+  },
+  {
+    name: 's400-bridge',
+    description: 'A personal Android bridge that syncs Xiaomi S400 EU cloud scale history straight into Health Connect.',
+    github: 'https://github.com/david-x3d/s400-bridge',
+    platforms: ['Android'],
+    tech: ['Kotlin', 'Jetpack Compose'],
+    visual: 'scale',
+    slug: 's400-bridge',
+    page: {
+      tagline: 'Xiaomi S400 measurements, straight into Health Connect.',
+      intro:
+        'Reads weight and body fat history from Xiaomi Home EU cloud and writes it cleanly into Android Health Connect with stable record IDs so nothing ever duplicates. No Bluetooth scanning, no Shizuku and no permanent foreground service.',
+      features: [
+        {
+          title: 'Morning sync window',
+          text: 'Manual sync, full historical import, or an automatic morning schedule (default 06:00–07:30 every 15, 30 or 60 minutes).',
+        },
+        {
+          title: 'Flexible sign-in',
+          text: 'Supports Xiaomi password login, Google-via-Xiaomi browser sign-in and QR code approval.',
+        },
+        {
+          title: 'Zero duplicates',
+          text: 'Uses deterministic Health Connect record IDs so re-syncing history stays idempotent.',
+        },
+        {
+          title: 'Encrypted on device',
+          text: 'Session tokens and cached measurements are encrypted locally with the Android Keystore.',
+        },
+        {
+          title: 'Weight and body fat',
+          text: 'Pulls both weight and body-fat percentage from yunmai.scales.ms104 cloud records.',
+        },
+        {
+          title: 'Quiet in the background',
+          text: 'No Bluetooth polling, no root or Shizuku, no sticky notification and no analytics.',
+        },
+      ],
+      specs: [
+        { value: 15, suffix: ' min', label: 'sync interval', note: 'Configurable 15, 30 or 60 min checks during your morning window.' },
+        { value: 3, label: 'sign-in methods', note: 'Xiaomi password, Google browser flow or QR approval.' },
+        { value: 0, label: 'duplicate records', note: 'Stable record IDs keep every Health Connect write idempotent.' },
+        { value: 44, label: 'JVM tests', note: 'Covering parsing, deduplication and sync scheduling.' },
+      ],
+      requirements: [
+        ['Phone', 'Android 14 or newer'],
+        ['Scale', 'Xiaomi Body Composition Scale S400 (EU cloud)'],
+      ],
+      note: "Uses Xiaomi's private cloud API rather than an official SDK. Personal tool, not affiliated with Xiaomi.",
     },
   },
   {
@@ -549,6 +762,60 @@ export const projects = [
     },
   },
   {
+    name: 'plasma-codex-usage',
+    description:
+      'A compact KDE Plasma 6 widget for Codex quota: one or multiple accounts, local logins or CLIProxyAPI hubs.',
+    github: 'https://github.com/david-x3d/plasma-codex-usage',
+    platforms: ['Linux'],
+    tech: ['Python', 'QML', 'Plasma 6'],
+    visual: 'codexPanel',
+    slug: 'plasma-codex-usage',
+    page: {
+      tagline: 'Your Codex limits, right on your Plasma desktop.',
+      intro:
+        'A compact KDE Plasma 6 widget that tracks 5-hour and weekly Codex quotas across one or multiple accounts. Supports local Codex CLI logins with isolated credential directories as well as remote CLIProxyAPI hubs.',
+      features: [
+        {
+          title: 'Guided first run',
+          text: 'Pick single or multi-account mode right from the setup assistant without editing config files by hand.',
+          screen: '/projects/plasma-codex-usage/first-run.webp',
+          frame: 'plain',
+        },
+        {
+          title: 'Isolated multi-account logins',
+          text: 'Extra accounts get their own credential directories so ~/.codex/auth.json is never overwritten.',
+          screen: '/projects/plasma-codex-usage/settings-accounts.webp',
+          frame: 'plain',
+        },
+        {
+          title: 'Local CLI or remote hubs',
+          text: 'Connect directly to local Codex logins or pull shared usage from a CLIProxyAPI hub.',
+          screen: '/projects/plasma-codex-usage/settings-hub.webp',
+          frame: 'plain',
+        },
+      ],
+      specs: [
+        { value: 60, suffix: ' s', label: 'refresh', note: 'Auto-updates 5-hour limits, weekly quotas and reset countdowns.' },
+        { value: 2, label: 'languages', note: 'English and German localization.' },
+        { value: 0, label: 'tokens spent', note: 'Reads quota state directly without making model requests.' },
+        { value: 'Multi', label: 'account support', note: 'Isolated auth dirs for local logins, plus CLIProxyAPI hubs.' },
+      ],
+      install: [
+        {
+          label: 'Clone and install',
+          code: 'git clone https://github.com/david-x3d/plasma-codex-usage.git\ncd plasma-codex-usage\n./install.sh',
+        },
+      ],
+      requirements: [
+        ['Desktop', 'KDE Plasma 6'],
+        ['Runtime', 'Python 3.10+ and PySide6 6.6+'],
+        ['Auth', 'Codex CLI for local logins, or a CLIProxyAPI hub'],
+      ],
+      note: 'Zero model requests, analytics or tracking. Not affiliated with OpenAI.',
+      license: 'MIT',
+    },
+  },
+  {
     name: 'claude-smooth',
     description: 'Soft, springy animations for claude.ai without changing how it looks. Firefox and Chromium.',
     github: 'https://github.com/david-x3d/claude-smooth',
@@ -593,6 +860,46 @@ export const projects = [
         ['Chromium', '117 or newer'],
       ],
       note: "With your system's reduce-motion setting on, claude.ai stays untouched. Not affiliated with Anthropic.",
+      license: 'MIT',
+    },
+  },
+  {
+    name: 'chatgpt-smooth',
+    description: 'Soft, springy animations for ChatGPT without changing how it looks. Firefox and Chromium.',
+    github: 'https://github.com/david-x3d/chatgpt-smooth',
+    platforms: ['Browser'],
+    tech: ['JavaScript', 'WebExtension'],
+    visual: 'chatSpring',
+    slug: 'chatgpt-smooth',
+    page: {
+      tagline: 'chatgpt.com, with springs.',
+      intro:
+        'A browser extension that layers soft, spring-physics motion onto ChatGPT without touching its colours, fonts or layout. Streaming replies fade in word by word, menus spring out of their trigger buttons, and micro-interactions feel tactile.',
+      preview: {
+        src: '/projects/chatgpt-smooth/demo.svg',
+        alt: 'ChatGPT messages lift in on springs, replies fade in word by word and menus cascade open',
+        frame: 'browser',
+        url: 'chatgpt.com',
+      },
+      features: [
+        { title: 'Word-by-word streaming', text: 'Replies fade in and focus word by word with smooth line gliding instead of popping in chunks.' },
+        { title: 'Springy messages', text: 'Your prompt lifts smoothly off the composer and responses settle into place on damped springs.' },
+        { title: 'Cascading menus', text: 'Menus and dialogs grow out of their trigger button with items cascading in.' },
+        { title: 'Micro-interactions', text: 'Subtle button press give, copy-to-checkmark icon morphing, cursor glow and click pulses.' },
+        { title: 'Toggle every effect', text: 'Turn individual animations on or off and dial the tempo to match your taste.' },
+        { title: 'Respects reduce motion', text: 'When your system prefers reduced motion, chatgpt.com stays completely untouched.' },
+      ],
+      specs: [
+        { value: 0, label: 'visual changes', note: 'Colours, typography and layout stay exactly as ChatGPT ships them.' },
+        { value: 1, label: 'permission', note: 'Only storage for your settings. Zero network requests.' },
+        { value: 'Springs', label: 'physics motion', note: 'Damped spring curves with adjustable speed.' },
+        { value: 'Firefox', label: 'and Chromium', note: 'Signed .xpi for Firefox 142+ and package for Chromium 117+.' },
+      ],
+      requirements: [
+        ['Firefox', '142 or newer (Floorp, Zen, LibreWolf)'],
+        ['Chromium', '117 or newer (Chrome, Edge, Brave, Vivaldi)'],
+      ],
+      note: "With your system's reduce-motion setting on, chatgpt.com stays untouched. Not affiliated with OpenAI.",
       license: 'MIT',
     },
   },

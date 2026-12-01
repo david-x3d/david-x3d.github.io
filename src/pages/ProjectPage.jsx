@@ -120,11 +120,18 @@ function Preview({ preview }) {
               <span className="size-2.5 rounded-full bg-muted/30" />
             </span>
             {browser && (
-              <span className="mx-auto rounded-full bg-surface-2 px-4 py-1 font-mono text-[11px] text-muted">claude.ai</span>
+              <span className="mx-auto rounded-full bg-surface-2 px-4 py-1 font-mono text-[11px] text-muted">
+                {preview.url ?? 'claude.ai'}
+              </span>
             )}
             {browser && <span className="w-[42px]" />}
           </div>
-          <img src={preview.src} alt={preview.alt} className={`block w-full ${browser ? 'bg-[#f5f4ef]' : ''}`} loading="lazy" />
+          <img
+            src={preview.src}
+            alt={preview.alt}
+            className={`block w-full ${browser && preview.src.endsWith('.svg') ? 'bg-[#f5f4ef]' : ''}`}
+            loading="lazy"
+          />
         </motion.figure>
       </motion.div>
     </section>

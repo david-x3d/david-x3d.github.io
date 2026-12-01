@@ -9,6 +9,12 @@ import Widget from './Widget'
 import Panel from './Panel'
 import Glass from './Glass'
 import Spring from './Spring'
+import Karaoke from './Karaoke'
+import Wisp from './Wisp'
+import ChatSpring from './ChatSpring'
+import Radio from './Radio'
+import Scale from './Scale'
+import CodexPanel from './CodexPanel'
 export { default as Monogram } from './Monogram'
 
 export const visuals = {
@@ -22,4 +28,10 @@ export const visuals = {
   panel: Panel,
   glass: Glass,
   spring: Spring,
+  karaoke: Karaoke,
+  wisp: Wisp,
+  chatSpring: ChatSpring,
+  radio: Radio,
+  scale: Scale,
+  codexPanel: CodexPanel,
 }
