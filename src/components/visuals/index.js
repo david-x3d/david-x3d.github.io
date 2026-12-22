@@ -15,6 +15,8 @@ import ChatSpring from './ChatSpring'
 import Radio from './Radio'
 import Scale from './Scale'
 import CodexPanel from './CodexPanel'
+import Flight from './Flight'
+import Toolbox from './Toolbox'
 export { default as Monogram } from './Monogram'
 
 export const visuals = {
@@ -34,4 +36,6 @@ export const visuals = {
   radio: Radio,
   scale: Scale,
   codexPanel: CodexPanel,
+  flight: Flight,
+  toolbox: Toolbox,
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useSpring } from 'motion/react'
+import { animate, motion } from 'motion/react'
 import { useLatest } from '../lib/hooks'
 
 export const EASE = [0.16, 1, 0.3, 1]
@@ -14,30 +14,6 @@ export function Reveal({ children, delay = 0, y = 28, className = '' }) {
       viewport={{ once: true, margin: '0px 0px -12% 0px' }}
       transition={{ duration: 0.9, delay, ease: EASE }}
     >
-      {children}
-    </motion.div>
-  )
-}
-
-// Pulls its child towards the mouse while hovered and springs back on leave.
-export function Magnetic({ children, strength = 0.3, className = '' }) {
-  const ref = useRef(null)
-  const x = useSpring(0, { stiffness: 260, damping: 18, mass: 0.5 })
-  const y = useSpring(0, { stiffness: 260, damping: 18, mass: 0.5 })
-
-  const onMove = (e) => {
-    if (e.pointerType !== 'mouse') return
-    const r = ref.current.getBoundingClientRect()
-    x.set((e.clientX - (r.left + r.width / 2)) * strength)
-    y.set((e.clientY - (r.top + r.height / 2)) * strength)
-  }
-  const reset = () => {
-    x.set(0)
-    y.set(0)
-  }
-
-  return (
-    <motion.div ref={ref} style={{ x, y }} onPointerMove={onMove} onPointerLeave={reset} className={`inline-block ${className}`}>
       {children}
     </motion.div>
   )
@@ -102,37 +78,5 @@ export function RollingNumber({ value, className = '' }) {
       </span>
       <span className="sr-only">{text}</span>
     </span>
-  )
-}
-
-// Surface with the project-card light: a glow and a lit border that follow the cursor.
-export function GlowCard({ as: Tag = 'div', active, className = '', children, onPointerMove, onPointerLeave, ...props }) {
-  const ref = useRef(null)
-  const [hovered, setHovered] = useState(false)
-  const onMove = (e) => {
-    onPointerMove?.(e)
-    if (e.pointerType !== 'mouse') return
-    const r = ref.current.getBoundingClientRect()
-    ref.current.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    ref.current.style.setProperty('--my', `${e.clientY - r.top}px`)
-    if (!hovered) setHovered(true)
-  }
-  const onLeave = (e) => {
-    onPointerLeave?.(e)
-    setHovered(false)
-  }
-  return (
-    <Tag
-      ref={ref}
-      data-active={active ?? hovered}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className={`card relative rounded-[28px] border border-line bg-surface ${className}`}
-      {...props}
-    >
-      <div className="card-glow" />
-      <div className="card-border" />
-      {children}
-    </Tag>
   )
 }

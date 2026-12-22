@@ -1,41 +1,75 @@
-@import '@fontsource-variable/bricolage-grotesque/standard.css';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/google-sans-flex/wght.css';
+@import '@fontsource-variable/google-sans-code/wght.css';
 @import 'tailwindcss';
+
+/* Google Sans Flex cut down to Latin letters and the three axes the headlines use:
+   weight, width and roundness. License: src/fonts/OFL.txt */
+@font-face {
+  font-family: 'GSF Display';
+  src: url('./fonts/google-sans-flex-display.woff2') format('woff2-variations');
+  font-weight: 400 1000;
+  font-stretch: 25% 151%;
+  font-display: swap;
+}
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/* ---------- Worlds ----------
+   Every project has four colours of its own (see `world` in src/projects.js). `.world` turns them
+   into the full set of tokens, so any component inside picks up that project's look. */
+
+:root {
+  --field: #ffd23f;
+  --deep: #1f1503;
+  --pop: #2438e0;
+  --glow: #ffd23f;
+}
+
+:root,
+.world {
+  --bg: var(--field);
+  --text: var(--deep);
+  --accent: var(--pop);
+  --accent-strong: var(--pop);
+  --surface: color-mix(in oklab, var(--field) 42%, #fff);
+  --surface-2: color-mix(in oklab, var(--field) 90%, var(--deep));
+  --muted: color-mix(in oklab, var(--deep) 80%, var(--field));
+  --line: color-mix(in oklab, var(--deep) 17%, transparent);
+  --accent-soft: color-mix(in oklab, var(--pop) 13%, transparent);
+  --sky: color-mix(in oklab, var(--pop) 45%, #2f7bf0);
+  --warm: color-mix(in oklab, var(--pop) 35%, #f0641e);
+  --dot: color-mix(in oklab, var(--deep) 18%, transparent);
+  --shadow: 0 24px 50px -24px color-mix(in oklab, var(--deep) 55%, transparent);
+}
+
 :root {
   color-scheme: light;
-  --bg: #f2f6f5;
-  --surface: #ffffff;
-  --surface-2: #e7eeec;
-  --text: #0d1a1a;
-  --muted: #546766;
-  --line: rgb(13 26 26 / 0.1);
-  --accent: #0a8f86;
-  --accent-strong: #06706a;
-  --accent-soft: rgb(10 143 134 / 0.12);
-  --sky: #3a8bd2;
-  --warm: #e0861c;
-  --dot: rgb(13 26 26 / 0.2);
-  --shadow: 0 1px 2px rgb(13 26 26 / 0.05), 0 14px 34px -14px rgb(13 26 26 / 0.22);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0a0f10;
-  --surface: #101819;
-  --surface-2: #152022;
-  --text: #e3eeed;
-  --muted: #8aa19f;
-  --line: rgb(227 238 237 / 0.09);
-  --accent: #35d3c3;
-  --accent-strong: #66e6d9;
-  --accent-soft: rgb(53 211 195 / 0.12);
-  --sky: #64aef0;
-  --warm: #f5a54b;
-  --dot: rgb(227 238 237 / 0.15);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+}
+
+[data-theme='dark'],
+[data-theme='dark'] .world {
+  --bg: var(--deep);
+  --text: color-mix(in oklab, var(--field) 32%, #fff);
+  --accent: var(--glow);
+  --accent-strong: var(--glow);
+  --surface: color-mix(in oklab, var(--deep) 88%, var(--field));
+  --surface-2: color-mix(in oklab, var(--deep) 93%, var(--field));
+  --muted: color-mix(in oklab, var(--field) 52%, color-mix(in oklab, var(--deep) 30%, #fff));
+  --line: color-mix(in oklab, var(--field) 20%, transparent);
+  --accent-soft: color-mix(in oklab, var(--glow) 16%, transparent);
+  --sky: color-mix(in oklab, var(--glow) 40%, #6fb4ff);
+  --warm: color-mix(in oklab, var(--glow) 35%, #ff9b4a);
+  --dot: color-mix(in oklab, var(--field) 20%, transparent);
+  --shadow: 0 24px 50px -24px rgb(0 0 0 / 0.8);
+}
+
+.world {
+  background: var(--bg);
+  color: var(--text);
 }
 
 @theme inline {
@@ -53,9 +87,11 @@
 }
 
 @theme {
-  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-sans: 'Google Sans Flex Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'GSF Display', 'Google Sans Flex Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Google Sans Code Variable', ui-monospace, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: linear(0, 0.16 4%, 0.55 11%, 0.94 19%, 1.12 26%, 1.15 31%, 1.09 40%, 1.01 51%, 0.985 60%, 0.995 75%, 1);
 }
 
 html {
@@ -68,11 +104,101 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+}
+
+.font-display {
+  font-variation-settings: 'ROND' 100;
+}
+
+/* Headlines slide along the width axis when they are set for the first time or resized. */
+.fit-line {
+  transition: font-variation-settings 1.1s var(--ease-out-expo);
+}
+@starting-style {
+  .fit-line {
+    font-variation-settings: 'wdth' 25, 'ROND' 100;
+  }
+}
+
+.gutter {
+  padding-inline: max(clamp(1rem, 3.4vw, 3.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/* ---------- Buttons ---------- */
+
+/* A pill that squares its corners while pressed, like Material 3 Expressive buttons do. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding: 0 1.6rem;
+  border-radius: 1.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--text);
+  color: var(--bg);
+  transition:
+    border-radius 0.45s var(--ease-spring),
+    background-color 0.3s,
+    color 0.3s;
+}
+.btn:hover {
+  border-radius: 1rem;
+}
+.btn:active {
+  border-radius: 0.6rem;
+}
+.btn-quiet {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.btn-quiet:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ---------- Posters ---------- */
+
+/* With room for it, each poster pins to the top and the next one slides over it.
+   On small or short screens they just follow each other, so nothing gets cut off. */
+.poster {
+  border-radius: 2.5rem 2.5rem 0 0;
+  margin-top: -2.5rem;
+}
+@media (min-width: 1024px) and (min-height: 680px) {
+  .poster {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    border-radius: 4rem 4rem 0 0;
+    margin-top: -4rem;
+  }
+}
+
+/* ---------- Tiles ---------- */
+
+.tile {
+  border-radius: 2.25rem;
+  transition: border-radius 0.6s var(--ease-spring);
+}
+.tile[data-active='true'] {
+  border-radius: 4.5rem 2.25rem 4.5rem 2.25rem;
+}
+.tile-in {
+  animation: tile-in 0.7s var(--ease-spring) both;
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
 }
 
 ::selection {
@@ -83,10 +209,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-section[id] {
-  scroll-margin-top: 5rem;
 }
 
 /* Theme switch: the new theme grows as a circle out of the toggle (animation is set in JS). */
@@ -102,8 +224,8 @@ section[id] {
 html[data-nav] .vt-stage {
   view-transition-name: var(--vt);
 }
-html[data-nav] .vt-header {
-  view-transition-name: site-header;
+html[data-nav] .vt-toolbar {
+  view-transition-name: site-toolbar;
 }
 html[data-nav]::view-transition-old(root) {
   animation: page-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
@@ -139,57 +261,6 @@ html[data-nav]::view-transition-group(root) {
   to {
     transform: scaleX(1);
   }
-}
-
-/* ---------- Project cards ---------- */
-
-.card {
-  --mx: 50%;
-  --my: 50%;
-  --rx: 0deg;
-  --ry: 0deg;
-  --lift: 0px;
-  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
-  transition:
-    transform 0.35s var(--ease-out-expo),
-    border-color 0.4s,
-    box-shadow 0.4s;
-  transform-style: preserve-3d;
-}
-
-.card[data-active='true'] {
-  --lift: -4px;
-  border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
-  box-shadow: var(--shadow);
-}
-
-.card-glow,
-.card-border {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-
-.card-glow {
-  background: radial-gradient(460px circle at var(--mx) var(--my), color-mix(in oklab, var(--accent) 11%, transparent), transparent 65%);
-}
-
-.card-border {
-  padding: 1px;
-  background: radial-gradient(260px circle at var(--mx) var(--my), var(--accent), transparent 70%);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-.card[data-active='true'] .card-glow,
-.card[data-active='true'] .card-border {
-  opacity: 1;
 }
 
 /* The 0-9 column behind each rolling digit. Generated content stays out of copied text. */
@@ -352,18 +423,6 @@ html[data-nav]::view-transition-group(root) {
     stroke-dashoffset: 34;
   }
 }
-
-/* ---------- Contact ---------- */
-
-.dot-reveal {
-  background-image: radial-gradient(var(--accent) 1.2px, transparent 1.3px);
-  background-size: 20px 20px;
-  -webkit-mask-image: radial-gradient(300px circle at var(--mx, 70%) var(--my, 40%), #000, transparent 75%);
-  mask-image: radial-gradient(300px circle at var(--mx, 70%) var(--my, 40%), #000, transparent 75%);
-  opacity: 0.55;
-}
-
-
 
 @media (prefers-reduced-motion: reduce) {
   html {

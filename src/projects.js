@@ -8,18 +8,22 @@
 //   tech         small tags at the bottom of the card
 //   visual       animation at the top of the card, one of:
 //                gauge, rings, wave, timetable, beads, dns, widget, panel, glass, spring,
-//                karaoke, wisp, chatSpring, radio, scale, codexPanel
+//                karaoke, wisp, chatSpring, radio, scale, codexPanel, flight, toolbox
 //                (leave it out for a plain monogram of the project name)
-//   featured     true = the card is twice as wide on large screens
+//   world        the project's own colours: [field, deep, accent, accent at night]. By day the page is
+//                `field` with `deep` text, at night it flips. Everything else is mixed from these four.
+//   featured     true = a full-screen poster at the top instead of a tile
 //   slug + page  the project's own page at /<slug>; the card links there. Stars, releases,
 //                downloads and recent commits on it are loaded live from GitHub.
+//                Don't use the name of a repo that has its own GitHub Pages site: that site owns the path.
 //
 // `page` fields (all optional except tagline and intro):
 //   tagline, intro      the big line and the paragraph under the name
 //   preview             { src, alt, frame: 'window' | 'browser' } a large screenshot under the header
 //   features            [{ title, text, screen?, frame? }]. With screens they sit next to a device;
-//                       frame is 'phone' (default), 'watch' or 'plain'. Without, they're a grid of cards.
+//                       frame is 'phone' (default), 'tablet', 'watch' or 'plain'. Without, they're a grid of cards.
 //                       Images live in public/projects/<slug>/.
+//   open                { href, label } where to use it right away, for things that run in the browser
 //   specs               [{ value, suffix?, label, note, cycle? }] numbers roll in, `cycle` flips through words
 //   install             [{ label, code }] copyable commands, for things that aren't an APK
 //   requirements        [['Label', 'Value']]
@@ -31,6 +35,135 @@ export const discord = { id: '940613901064736808', username: 'david_x3d' }
 
 export const projects = [
   {
+    name: 'flightfriend',
+    description:
+      'An electronic flight bag for iPad and iPhone: moving map with live traffic, a 3D terrain view, flight planning and briefing.',
+    github: 'https://github.com/david-x3d/flightfriend',
+    platforms: ['iPad', 'iPhone'],
+    tech: ['Swift', 'SwiftUI', 'Metal', 'MapLibre'],
+    visual: 'flight',
+    featured: true,
+    slug: 'flightfriend',
+    world: ['#9fd6ff', '#07192c', '#b8007a', '#ff66f0'],
+    page: {
+      tagline: 'The whole flight bag, on one iPad.',
+      intro:
+        'A moving map with ADS-B traffic, a 3D view of the real terrain, flight planning with wind, fuel, weight and balance, and a weather and NOTAM briefing. Detailed maps, terrain and airport data download per country and work offline.',
+      preview: {
+        src: '/projects/flightfriend/split.webp',
+        alt: 'flightfriend on an iPad: moving map with the active route in magenta on the left, 3D terrain view on the right',
+        frame: 'tablet',
+      },
+      features: [
+        {
+          title: 'Moving map',
+          text: 'Position, route and track with airspaces, navaids and obstacles. Eight data fields pick from 28 values, and a tap anywhere shows what is there or flies Direct-To.',
+          screen: '/projects/flightfriend/map.webp',
+          frame: 'tablet',
+        },
+        {
+          title: '3D terrain view',
+          text: 'Drawn from real elevation data with runways and obstacles. A banner warns when terrain gets close, and the view says INVALID when GPS or attitude can’t be trusted.',
+          screen: '/projects/flightfriend/3d.webp',
+          frame: 'tablet',
+        },
+        {
+          title: 'Plan the route',
+          text: 'Type it, paste it or tap the map. Every leg gets wind correction and ground speed, and the vertical profile shows where the route comes too close to the ground.',
+          screen: '/projects/flightfriend/route.webp',
+          frame: 'tablet',
+        },
+        {
+          title: 'Weight and balance',
+          text: 'Loads per station with zero fuel, takeoff and landing points in the permitted range, and a warning when a limit is exceeded.',
+          screen: '/projects/flightfriend/balance.webp',
+          frame: 'tablet',
+        },
+        {
+          title: 'Briefing',
+          text: 'METAR and TAF with their age, NOTAMs sorted by importance, and wind for every runway. One card shows what is still missing on the device.',
+          screen: '/projects/flightfriend/briefing.webp',
+          frame: 'tablet',
+        },
+      ],
+      specs: [
+        { value: 19000, label: 'airports built in', note: 'About that many, plus 11,000 navaids and a coarse world map, before any download.' },
+        { value: 28, label: 'data fields', note: 'Ground speed, altitude, ETA, fuel at the destination and more.' },
+        { value: 60, suffix: '×', label: 'route simulation', note: 'Fly any plan on the ground, up to 60 times faster.' },
+        { value: 'ADS-B', label: 'live traffic', note: 'From Stratux and other receivers that send GDL 90.' },
+      ],
+      install: [
+        {
+          label: 'Build it with Xcode 26',
+          code: 'git clone https://github.com/david-x3d/flightfriend.git\ncd flightfriend\nbrew install xcodegen\nxcodegen generate\nopen Flightfriend.xcodeproj',
+        },
+      ],
+      requirements: [
+        ['Device', 'iPad or iPhone with iOS 18 or newer'],
+        ['Airspaces', 'A free openAIP key'],
+        ['NOTAMs, charts', 'An autorouter login (optional)'],
+        ['Languages', 'English and German'],
+      ],
+      note: 'The screenshots come from a simulated flight, marked SIM. Map, terrain and weather are live data; the aircraft and the traffic are made up.',
+    },
+  },
+  {
+    name: 'David’s Tools',
+    description:
+      'A toolbox for PDFs, images, video, files and code that runs in the browser. Your files stay on your device.',
+    github: 'https://github.com/david-x3d/davids-tools',
+    platforms: ['Browser'],
+    tech: ['TypeScript', 'React', 'WebAssembly'],
+    visual: 'toolbox',
+    featured: true,
+    slug: 'tools',
+    world: ['#c6f450', '#151a06', '#3c5400', '#c6f450'],
+    page: {
+      tagline: '39 tools in one tab. No uploads.',
+      intro:
+        'Edit a PDF, trim a video, convert a batch of images, scan a QR code or check a regex. Everything is processed in memory in your browser, so files never go to a server.',
+      open: { href: 'https://david-x3d.github.io/davids-tools/', label: 'Open the tools' },
+      preview: {
+        src: '/projects/tools/home.webp',
+        alt: 'The start page of David’s Tools with a search field, a file drop area and a list of tools',
+        frame: 'browser',
+        url: 'david-x3d.github.io/davids-tools',
+      },
+      features: [
+        {
+          title: 'Find it in a second',
+          text: 'Press Ctrl K and type, or drop a file to see every tool that can open it. Pin up to six favorites to the start page.',
+          screen: '/projects/tools/search.webp',
+          frame: 'plain',
+        },
+        {
+          title: 'PDF Studio',
+          text: 'Reorder, rotate, sign, annotate and redact pages. Merge, split, compress, fill forms, and set or remove a password.',
+          screen: '/projects/tools/pdf-studio.webp',
+          frame: 'plain',
+        },
+        {
+          title: 'Image Studio',
+          text: 'Crop, adjust, erase and stack layers, with undo. Convert a whole batch to PNG, JPEG or WebP and watch the file size as you go.',
+          screen: '/projects/tools/image-studio.webp',
+          frame: 'plain',
+        },
+      ],
+      specs: [
+        { value: 39, label: 'tools', note: 'For PDFs, images, video and audio, documents and code.' },
+        { value: 0, label: 'uploads', note: 'Only the HTTP request builder talks to a server, and only when you press send.' },
+        { value: 2, label: 'languages', note: 'English and German, in dark and light.' },
+        { value: 'WASM', label: 'under the hood', note: 'FFmpeg for media and qpdf for PDFs, both running in the tab.' },
+      ],
+      requirements: [
+        ['Browser', 'A current one, on a computer or phone'],
+        ['Offline', 'Tools you opened once can work without internet'],
+      ],
+      note: 'Large videos and PDFs need memory: files are processed in the browser, so the device sets the limit.',
+      license: 'MIT',
+    },
+  },
+  {
     name: 'Nomi',
     description:
       'A Material 3 Expressive nutrition journal. Log meals by typing, talking, snapping a photo or scanning a barcode.',
@@ -40,6 +173,7 @@ export const projects = [
     visual: 'rings',
     featured: true,
     slug: 'nomi',
+    world: ['#ff8f52', '#2b0f02', '#8f2100', '#ff9a62'],
     page: {
       tagline: 'A nutrition journal you can just talk to.',
       intro:
@@ -48,23 +182,18 @@ export const projects = [
       features: [
         {
           title: "Log it the way you'd say it",
-          text: 'Type or dictate a meal in plain language. Every food becomes its own row, and "I ate 60 g less" fixes an amount without researching it again.',
-          screen: '/projects/nomi/today-logged.webp',
-        },
-        {
-          title: 'Every number has a source',
-          text: 'Each entry shows which site Nomi mainly checked, how confident it is, and the pages behind the estimate.',
-          screen: '/projects/nomi/nutrition-details.webp',
-        },
-        {
-          title: 'Photos, labels and menus',
-          text: 'Snap a meal or a nutrition label. Nomi estimates weights from plates and cutlery, and you check the grams before anything is logged. Whole restaurant menus work too.',
+          text: 'Type or dictate a meal in plain language and every food becomes its own row. Photos, nutrition labels, barcodes and whole restaurant menus work too.',
           screen: '/projects/nomi/today.webp',
         },
         {
-          title: 'Reuse any past day',
-          text: 'Search your history, copy a whole day or just the dinner, or keep it as a saved meal.',
-          screen: '/projects/nomi/history.webp',
+          title: 'Every number has a source',
+          text: 'Each entry shows where its calories come from, how confident Nomi is and how the total adds up. You can still correct the amount afterwards.',
+          screen: '/projects/nomi/nutrition.webp',
+        },
+        {
+          title: 'See where it is going',
+          text: 'Your weight against your goal over a week, a month or a year, and how many days in a row you have logged. Any past day can be copied into today.',
+          screen: '/projects/nomi/progress.webp',
         },
         {
           title: 'Yours to tune',
@@ -101,6 +230,7 @@ export const projects = [
     tech: ['Kotlin', 'Jetpack Compose', 'M3 Expressive'],
     visual: 'wisp',
     slug: 'wisp',
+    world: ['#c9b4ff', '#190b38', '#6420c9', '#ff9ec7'],
     page: {
       tagline: 'A voice assistant that actually listens.',
       intro:
@@ -151,6 +281,7 @@ export const projects = [
     tech: ['JavaScript', 'Node.js'],
     visual: 'karaoke',
     slug: 'karaoke',
+    world: ['#ff78b4', '#33041d', '#96004b', '#ff86ba'],
     page: {
       tagline: 'A cinematic karaoke stage in your browser.',
       intro:
@@ -208,6 +339,7 @@ export const projects = [
     tech: ['Kotlin', 'Coroutines', 'MVVM'],
     visual: 'gauge',
     slug: 'flare',
+    world: ['#ff5b45', '#2e0502', '#7d0a00', '#ff7563'],
     page: {
       tagline: 'A speed test that shows its work.',
       intro:
@@ -254,6 +386,7 @@ export const projects = [
     tech: ['Kotlin', 'Jetpack Compose', 'M3 Expressive'],
     visual: 'wave',
     slug: 'tempest',
+    world: ['#6bdcee', '#03262d', '#006577', '#57d6ec'],
     page: {
       tagline: 'See how hot your phone feels.',
       intro:
@@ -306,6 +439,7 @@ export const projects = [
     tech: ['Kotlin', 'Material 3'],
     visual: 'timetable',
     slug: 'material-untis',
+    world: ['#86e6d3', '#04231e', '#00665a', '#7ee3d0'],
     page: {
       tagline: 'Your timetable, on your phone and your wrist.',
       intro:
@@ -361,6 +495,7 @@ export const projects = [
     visual: 'beads',
     featured: true,
     slug: 'cascade',
+    world: ['#67a9ff', '#04163a', '#0b3bbd', '#7db8ff'],
     page: {
       tagline: 'Glass beads in your pocket. Tilt and they pour.',
       intro:
@@ -422,6 +557,7 @@ export const projects = [
     tech: ['JavaScript', 'Lua', 'Python'],
     visual: 'radio',
     slug: 'beamng-spotify-radio',
+    world: ['#ffa42b', '#261300', '#9c2f00', '#ffa940'],
     page: {
       tagline: 'Spotify, playing through your car stereo.',
       intro:
@@ -474,6 +610,7 @@ export const projects = [
     tech: ['Kotlin'],
     visual: 'dns',
     slug: 'adns-controld',
+    world: ['#93e58c', '#08220a', '#12631a', '#8be885'],
     page: {
       tagline: 'Control D and NextDNS, managed natively.',
       intro:
@@ -530,6 +667,7 @@ export const projects = [
     tech: ['Kotlin', 'Jetpack Compose'],
     visual: 'scale',
     slug: 's400-bridge',
+    world: ['#ffc4d5', '#34081b', '#b0114d', '#ff9dbb'],
     page: {
       tagline: 'Xiaomi S400 measurements, straight into Health Connect.',
       intro:
@@ -581,6 +719,7 @@ export const projects = [
     tech: ['Kotlin', 'Jetpack Compose', 'Material You'],
     visual: 'widget',
     slug: 'clawd-usage-android',
+    world: ['#eb9576', '#2c0f05', '#7d260a', '#ef9a7b'],
     page: {
       tagline: 'Your Claude limits on the home screen, with Clawd.',
       intro:
@@ -643,6 +782,7 @@ export const projects = [
     tech: ['Shell', 'KDE Plasma'],
     visual: 'glass',
     slug: 'kde-liquid-glass',
+    world: ['#b0bdff', '#0c1342', '#2f3dc4', '#aebbff'],
     page: {
       tagline: 'A glassy Plasma desktop, set up by one script.',
       intro:
@@ -698,6 +838,7 @@ export const projects = [
     tech: ['QML', 'JavaScript', 'Plasma 6'],
     visual: 'panel',
     slug: 'plasma-clawd-usage',
+    world: ['#f2cf9a', '#2a1a05', '#8f4400', '#f2c98c'],
     page: {
       tagline: 'Your Claude limits in the Plasma panel.',
       intro:
@@ -770,6 +911,7 @@ export const projects = [
     tech: ['Python', 'QML', 'Plasma 6'],
     visual: 'codexPanel',
     slug: 'plasma-codex-usage',
+    world: ['#eeeeee', '#131313', '#131313', '#eeeeee'],
     page: {
       tagline: 'Your Codex limits, right on your Plasma desktop.',
       intro:
@@ -823,6 +965,7 @@ export const projects = [
     tech: ['JavaScript', 'WebExtension'],
     visual: 'spring',
     slug: 'claude-smooth',
+    world: ['#ffd6b5', '#2c1304', '#ad4517', '#ffbf95'],
     page: {
       tagline: 'claude.ai, with springs.',
       intro:
@@ -871,6 +1014,7 @@ export const projects = [
     tech: ['JavaScript', 'WebExtension'],
     visual: 'chatSpring',
     slug: 'chatgpt-smooth',
+    world: ['#bde7da', '#04211a', '#07694e', '#8fe0c8'],
     page: {
       tagline: 'chatgpt.com, with springs.',
       intro:

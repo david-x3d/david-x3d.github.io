@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { useLatest, useLoop, useRunning } from '../../lib/hooks'
 import { pointer } from '../../lib/pointer'
-import { palette, useTheme } from '../../lib/theme'
+import { readPalette, useTheme } from '../../lib/theme'
 
 const TAU = Math.PI * 2
 const DEFAULT_COUNT = 66
@@ -132,6 +132,7 @@ export default function Beads({ active, count = DEFAULT_COUNT, colors }) {
   const on = useLatest(active)
   const countRef = useLatest(count)
   const colorsRef = useLatest(colors)
+  const palette = useRef(null)
 
   const draw = () => {
     const s = sim.current
@@ -139,23 +140,25 @@ export default function Beads({ active, count = DEFAULT_COUNT, colors }) {
     if (!s || !canvas) return
     const ctx = canvas.getContext('2d')
     const { cx, cy, R, r, x, y, dpr, w, h, n: N } = s
+    palette.current ??= readPalette(canvas)
+    const pal = palette.current
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
 
     ctx.beginPath()
     ctx.arc(cx, cy, R + 8, 0, TAU)
-    ctx.fillStyle = palette.surface
+    ctx.fillStyle = pal.surface
     ctx.fill()
     ctx.lineWidth = 2
-    ctx.strokeStyle = palette.line
+    ctx.strokeStyle = pal.line
     ctx.stroke()
     ctx.beginPath()
     ctx.roundRect(cx + R + 7, cy - 13, 7, 26, 3)
-    ctx.fillStyle = palette.line
+    ctx.fillStyle = pal.line
     ctx.fill()
 
     const custom = colorsRef.current
-    const shades = custom ?? [palette.accent, palette['accent-strong'], palette.sky, palette.warm]
+    const shades = custom ?? [pal.accent, pal.text, pal.sky, pal.bg]
     for (let c = 0; c < shades.length; c++) {
       ctx.beginPath()
       for (let i = 0; i < N; i++) {
@@ -165,8 +168,8 @@ export default function Beads({ active, count = DEFAULT_COUNT, colors }) {
       }
       ctx.fillStyle = shades[c]
       ctx.fill()
-      if (custom) {
-        // Light colours like Pearl need an edge to read on a white tray.
+      if (custom || c === 3) {
+        // Light colours need an edge to read on a white tray.
         ctx.lineWidth = 1
         ctx.strokeStyle = 'rgb(0 0 0 / 0.14)'
         ctx.stroke()
@@ -239,8 +242,10 @@ export default function Beads({ active, count = DEFAULT_COUNT, colors }) {
     }
   }, [active])
 
+  // Colours come from the world the canvas sits in, so read them again when the theme switches.
   useEffect(() => {
-    if (reduce) drawRef.current()
+    palette.current = null
+    drawRef.current()
   }, [reduce, theme, colors])
 
   useLoop((now, dt) => {
