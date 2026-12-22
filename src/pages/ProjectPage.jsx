@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
-import DotField from '../components/DotField'
+import { DeviceFrame } from '../components/Device'
+import FitText from '../components/FitText'
 import Footer from '../components/Footer'
-import ProximityText from '../components/ProximityText'
-import { ArrowLeft, ArrowRight, Check, Copy, Download, GitHubIcon, Shield } from '../components/icons'
-import { EASE, GlowCard, Magnetic, Reveal, RollingNumber } from '../components/ui'
+import Shape from '../components/Shape'
+import { ArrowRight, ArrowUpRight, Check, Copy, Download, GitHubIcon } from '../components/icons'
+import { EASE, Reveal, RollingNumber } from '../components/ui'
 import { visuals, Monogram } from '../components/visuals'
 import { useCommits, useReleases, useRepo } from '../lib/github'
 import { shortAgo, timeAgo, useNow } from '../lib/hooks'
 import { repoName as repoOf } from '../lib/github-data'
 import { pointer } from '../lib/pointer'
 import { Link } from '../lib/router'
+import { worldStyle } from '../lib/world'
 import { projects } from '../projects'
 
 const fadeUp = (delay) => ({
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
-  transition: { delay, duration: 1, ease: EASE },
+  transition: { delay, duration: 0.9, ease: EASE },
 })
 
 const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
@@ -46,12 +48,12 @@ function CodeBlock({ label, code }) {
   }
   return (
     <div>
-      <p className="mb-2 text-sm text-muted">{label}</p>
-      <div className="group/code relative rounded-2xl border border-line bg-bg/60">
-        <pre className="overflow-x-auto p-4 pr-14 font-mono text-[12.5px] leading-relaxed">
+      <p className="mb-2 font-semibold">{label}</p>
+      <div className="group/code relative rounded-3xl bg-ink text-bg">
+        <pre className="overflow-x-auto p-5 pr-16 font-mono text-sm leading-relaxed">
           {code.split('\n').map((line) => (
             <span key={line} className="block">
-              <span className="text-accent select-none">$ </span>
+              <span className="opacity-50 select-none">$ </span>
               {line}
             </span>
           ))}
@@ -60,7 +62,7 @@ function CodeBlock({ label, code }) {
           type="button"
           onClick={copy}
           aria-label={copied ? 'Copied' : `Copy: ${label}`}
-          className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-surface-2 text-muted transition-colors hover:bg-accent hover:text-bg"
+          className="absolute top-2.5 right-2.5 grid size-11 place-items-center rounded-full bg-bg/15 transition-colors hover:bg-bg hover:text-ink"
         >
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
@@ -80,65 +82,67 @@ function CodeBlock({ label, code }) {
   )
 }
 
-// A large screenshot in a desktop window or browser frame. It leans a little towards the cursor.
-function Preview({ preview }) {
+// Leans its child a little towards the mouse.
+function Tilt({ strength = 8, className = '', children }) {
   const ref = useRef(null)
-  const rx = useSpring(useMotionValue(0), { stiffness: 120, damping: 20 })
-  const ry = useSpring(useMotionValue(0), { stiffness: 120, damping: 20 })
+  const rx = useSpring(useMotionValue(0), { stiffness: 140, damping: 18 })
+  const ry = useSpring(useMotionValue(0), { stiffness: 140, damping: 18 })
   const onMove = (e) => {
     if (e.pointerType !== 'mouse') return
     const r = ref.current.getBoundingClientRect()
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 5)
-    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 4)
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * strength)
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * strength)
   }
   const reset = () => {
     rx.set(0)
     ry.set(0)
   }
-  const browser = preview.frame === 'browser'
-
   return (
-    <section className="mx-auto max-w-6xl px-4 sm:px-6">
+    <div ref={ref} onPointerMove={onMove} onPointerLeave={reset} className={`[perspective:1600px] ${className}`}>
+      <motion.div style={{ rotateX: rx, rotateY: ry }}>{children}</motion.div>
+    </div>
+  )
+}
+
+// A large screenshot on a tablet, in a desktop window or in a browser.
+function Preview({ preview }) {
+  const image = <img src={preview.src} alt={preview.alt} className="block w-full" loading="lazy" />
+  const browser = preview.frame === 'browser'
+  return (
+    <section className="gutter relative pt-6 pb-10">
       <motion.div
-        ref={ref}
-        onPointerMove={onMove}
-        onPointerLeave={reset}
-        initial={{ opacity: 0, y: 60, scale: 0.96 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, margin: '-10%' }}
-        transition={{ duration: 1.1, ease: EASE }}
-        className="[perspective:1600px]"
+        initial={{ y: 80, scale: 0.94 }}
+        whileInView={{ y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ type: 'spring', stiffness: 90, damping: 16 }}
+        className="mx-auto max-w-[88rem]"
       >
-        <motion.figure
-          style={{ rotateX: rx, rotateY: ry }}
-          className="overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow)]"
-        >
-          <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-            <span className="flex gap-1.5">
-              <span className="size-2.5 rounded-full bg-muted/30" />
-              <span className="size-2.5 rounded-full bg-muted/30" />
-              <span className="size-2.5 rounded-full bg-muted/30" />
-            </span>
-            {browser && (
-              <span className="mx-auto rounded-full bg-surface-2 px-4 py-1 font-mono text-[11px] text-muted">
-                {preview.url ?? 'claude.ai'}
-              </span>
-            )}
-            {browser && <span className="w-[42px]" />}
-          </div>
-          <img
-            src={preview.src}
-            alt={preview.alt}
-            className={`block w-full ${browser && preview.src.endsWith('.svg') ? 'bg-[#f5f4ef]' : ''}`}
-            loading="lazy"
-          />
-        </motion.figure>
+        <Tilt strength={4}>
+          {preview.frame === 'tablet' ? (
+            <DeviceFrame frame="tablet">{image}</DeviceFrame>
+          ) : (
+            <figure className="overflow-hidden rounded-[1.75rem] bg-ink text-bg shadow-[var(--shadow)] sm:rounded-[2.25rem]">
+              <div className="flex h-12 items-center gap-4 px-5 sm:h-14">
+                <span className="flex gap-2" aria-hidden>
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="size-3 rounded-full bg-bg/45" />
+                  ))}
+                </span>
+                {browser && (
+                  <span className="mx-auto truncate rounded-full bg-bg/15 px-5 py-1 text-sm">{preview.url ?? 'claude.ai'}</span>
+                )}
+                {browser && <span className="hidden w-13 sm:block" />}
+              </div>
+              <div className={browser && preview.src.endsWith('.svg') ? 'bg-[#f5f4ef]' : ''}>{image}</div>
+            </figure>
+          )}
+        </Tilt>
       </motion.div>
     </section>
   )
 }
 
-// The project's card animation, big. Same glow as the cards; Cascade gets colour and count controls.
+// The project's animation, big and live. Cascade gets colour and count controls.
 // With a mouse it plays on hover; on touch screens it plays while centered and a tap toggles it.
 function Stage({ project }) {
   const ref = useRef(null)
@@ -150,35 +154,26 @@ function Stage({ project }) {
   const names = playground ? Object.keys(playground.colors) : []
   const [color, setColor] = useState(names[0])
   const [count, setCount] = useState(playground?.count[2])
-  const beads = project.visual === 'beads'
-  const active = beads || hovered || (!pointer.fine && centered !== tapped)
+  const active = !!playground || hovered || (!pointer.fine && centered !== tapped)
 
   return (
-    <GlowCard
-      active={hovered}
-      className="p-2"
+    <div
+      className="overflow-hidden rounded-[2.5rem] bg-surface lg:rounded-[3.5rem]"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
       <div
         ref={ref}
         onClick={() => !pointer.fine && setTapped((t) => !t)}
-        className="vt-stage @container relative h-[340px] overflow-hidden rounded-[21px] bg-surface-2 sm:h-[400px] md:h-[440px]"
+        className="vt-stage @container relative h-[22rem] overflow-hidden sm:h-[28rem] lg:h-[min(34rem,58svh)]"
         style={{ '--vt': `stage-${project.slug}` }}
       >
-        <div className="absolute inset-0">
-          <Visual
-            active={active}
-            project={project}
-            count={count}
-            colors={playground?.colors[color]}
-          />
-        </div>
+        <Visual active={active} project={project} count={count} colors={playground?.colors[color]} />
       </div>
 
       {playground && (
-        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-3 pt-4 pb-2">
-          <div role="radiogroup" aria-label="Bead colour" className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 pb-6 sm:px-8">
+          <div role="radiogroup" aria-label="Bead colour" className="flex items-center gap-1">
             {names.map((name) => (
               <button
                 key={name}
@@ -188,48 +183,38 @@ function Stage({ project }) {
                 aria-label={name}
                 title={name}
                 onClick={() => setColor(name)}
-                className="relative grid size-8 place-items-center rounded-full"
+                className="grid size-12 place-items-center rounded-full"
               >
-                {color === name && (
-                  <motion.span
-                    layoutId="swatch-ring"
-                    className="absolute inset-0 rounded-full border-2 border-ink"
-                    transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-                  />
-                )}
-                <span
-                  className="size-5 rounded-full shadow-[inset_0_-2px_4px_rgb(0_0_0/0.25),inset_0_2px_3px_rgb(255_255_255/0.6)]"
-                  style={{ background: playground.colors[name][0] }}
-                />
+                <Shape name={color === name ? 'cookie7' : 'circle'} turn={color === name ? 60 : 0} color={playground.colors[name][0]} className={color === name ? 'w-11' : 'w-8'} />
               </button>
             ))}
-            <span className="ml-1 font-mono text-[11px] text-muted">{color}</span>
+            <span className="ml-2 font-semibold">{color}</span>
           </div>
-          <label className="flex min-w-48 flex-1 items-center gap-3 font-mono text-[11px] text-muted sm:max-w-64">
-            <span className="w-20 shrink-0 whitespace-nowrap text-ink tabular-nums">{count} beads</span>
+          <label className="flex min-w-56 flex-1 items-center gap-4 font-semibold sm:max-w-80">
+            <span className="w-24 shrink-0 whitespace-nowrap tabular-nums">{count} beads</span>
             <input
               type="range"
               min={playground.count[0]}
               max={playground.count[1]}
               value={count}
               onChange={(e) => setCount(+e.target.value)}
-              className="h-1 w-full cursor-pointer accent-[var(--accent)]"
+              className="h-8 w-full cursor-pointer accent-[var(--accent)]"
             />
           </label>
         </div>
       )}
-    </GlowCard>
+    </div>
   )
 }
 
 function LiveStat({ value, label, suffix, children }) {
   return (
-    <div className="border-t border-line pt-4">
-      <div className="font-display text-4xl leading-[1.1] font-semibold tracking-tight md:text-5xl">
-        {children ?? (value == null ? <span className="text-muted/40">–</span> : <RollingNumber value={value} />)}
+    <div>
+      <dd className="font-display text-[clamp(2.6rem,5.4vw,5rem)] leading-none font-black">
+        {children ?? (value == null ? <span className="opacity-30">–</span> : <RollingNumber value={value} />)}
         {suffix}
-      </div>
-      <div className="mt-1 text-sm text-muted">{label}</div>
+      </dd>
+      <dt className="mt-1 text-lg font-medium">{label}</dt>
     </div>
   )
 }
@@ -241,91 +226,74 @@ function Hero({ project, repo, releases }) {
   const downloads = releases?.reduce((sum, r) => sum + r.assets.reduce((s, a) => s + a.downloads, 0), 0)
   // One page holds 100 releases; past that, both numbers are a floor.
   const more = releases?.length >= 100 ? '+' : ''
-  const cta = latest?.assets.length
-    ? { href: latest.url, label: `Get ${latest.tag}`, external: true }
-    : project.page.install
-      ? { href: '#install', label: 'Install' }
-      : { href: `${project.github}/releases`, label: 'Releases', external: true }
+  const { open, install } = project.page
+  const cta = open
+    ? { ...open, external: true, icon: ArrowUpRight }
+    : latest?.assets.length
+      ? { href: latest.url, label: `Get ${latest.tag}`, external: true, icon: Download }
+      : install
+        ? { href: '#install', label: 'Install', icon: Download }
+        : { href: `${project.github}/releases`, label: 'Releases', external: true, icon: Download }
 
   return (
-    <section id="top" className="relative overflow-hidden">
-      <DotField className="absolute inset-0 h-full w-full [mask-image:linear-gradient(to_bottom,#000_30%,transparent_85%)]" />
-      <div className="relative mx-auto max-w-6xl px-4 pt-28 pb-16 sm:px-6 md:pt-36 md:pb-24">
-        <motion.div {...fadeUp(0)}>
-          <Link to="/#projects" className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink">
-            <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
-            All projects
-          </Link>
-        </motion.div>
+    <section id="top" className="gutter relative overflow-hidden pt-6 pb-16 lg:pt-8 lg:pb-20">
+      <h1 aria-label={project.name}>
+        <FitText text={project.name} size={(w) => Math.min(w * 0.3, window.innerHeight * 0.34)} grow={1.3} className="pt-[0.05em] pb-[0.18em]" />
+      </h1>
 
-        <div className="mt-10 grid gap-12 md:mt-14 md:grid-cols-12 md:items-center md:gap-10">
-          <div className="md:col-span-6 lg:col-span-7">
-            <motion.div {...fadeUp(0.05)} className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted">
-              {project.platforms.map((p) => (
-                <span key={p} className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-strong dark:text-accent">
-                  {p}
-                </span>
-              ))}
-              {repo?.created && <span className="ml-1">since {monthYear.format(new Date(repo.created))}</span>}
-            </motion.div>
-            <ProximityText text={project.name} className="text-[clamp(4rem,15vw,9.5rem)]" />
-            <motion.p {...fadeUp(0.45)} className="mt-6 max-w-xl text-2xl leading-snug font-medium text-balance md:text-3xl">
-              {project.page.tagline}
-            </motion.p>
-            <motion.p {...fadeUp(0.55)} className="mt-4 max-w-xl text-lg leading-relaxed text-muted">
-              {project.page.intro}
-            </motion.p>
-            <motion.div {...fadeUp(0.65)} className="mt-9 flex flex-wrap items-center gap-3">
-              <Magnetic>
-                <a
-                  href={cta.href}
-                  {...(cta.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                  className="group flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 font-medium text-bg transition-transform active:scale-95"
-                >
-                  <Download className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-                  {cta.label}
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2.5 rounded-full border border-line bg-surface/60 px-6 py-3.5 font-medium backdrop-blur transition-[border-color,transform] hover:border-accent/50 active:scale-95"
-                >
-                  <GitHubIcon className="size-[18px]" />
-                  Source
-                </a>
-              </Magnetic>
-            </motion.div>
-          </div>
-
-          <motion.div {...fadeUp(0.3)} className="md:col-span-6 lg:col-span-5">
-            <Stage project={project} />
+      <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+        <div className="lg:col-span-5">
+          <motion.p {...fadeUp(0.2)} className="text-[clamp(1.75rem,3vw,3rem)] leading-[1.06] font-semibold text-balance">
+            {project.page.tagline}
+          </motion.p>
+          <motion.p {...fadeUp(0.28)} className="mt-5 max-w-xl text-lg leading-relaxed text-muted lg:text-xl">
+            {project.page.intro}
+          </motion.p>
+          <motion.div {...fadeUp(0.36)} className="mt-8 flex flex-wrap items-center gap-2.5">
+            <a href={cta.href} {...(cta.external ? { target: '_blank', rel: 'noreferrer' } : {})} className="btn">
+              <cta.icon className="size-5" />
+              {cta.label}
+            </a>
+            <a href={project.github} target="_blank" rel="noreferrer" className="btn btn-quiet">
+              <GitHubIcon className="size-5" />
+              Source
+            </a>
           </motion.div>
+          <motion.p {...fadeUp(0.44)} className="mt-7 font-semibold">
+            For {project.platforms.join(' and ')}
+            {repo?.created && `, since ${monthYear.format(new Date(repo.created))}`}
+          </motion.p>
         </div>
-
-        <motion.div {...fadeUp(0.8)} className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 md:mt-20 md:grid-cols-4">
-          <LiveStat value={repo?.stars} label="stars" />
-          {hasFiles || !releases ? (
-            <LiveStat value={downloads} suffix={more} label="downloads" />
-          ) : (
-            <LiveStat value={repo?.forks} label="forks" />
-          )}
-          {releases?.length || !releases ? (
-            <LiveStat value={releases?.length} suffix={more} label="releases" />
-          ) : (
-            <LiveStat value={repo?.issues} label="open issues" />
-          )}
-          <LiveStat label="since the last push">
-            {repo?.pushed ? (
-              <span title={new Date(repo.pushed).toLocaleString('en-GB')}>{shortAgo(repo.pushed, now)}</span>
-            ) : (
-              <span className="text-muted/40">–</span>
-            )}
-          </LiveStat>
+        <motion.div
+          initial={{ scale: 0.9, y: 40 }}
+          animate={{ scale: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 120, damping: 15, delay: 0.1 }}
+          className="min-w-0 lg:col-span-7"
+        >
+          <Stage project={project} />
         </motion.div>
       </div>
+
+      <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 lg:mt-16">
+        <LiveStat value={repo?.stars} label={repo?.stars === 1 ? 'star' : 'stars'} />
+        {hasFiles || !releases ? (
+          <LiveStat value={downloads} suffix={more} label="downloads" />
+        ) : (
+          <LiveStat value={repo?.forks} label={repo?.forks === 1 ? 'fork' : 'forks'} />
+        )}
+        {releases?.length || !releases ? (
+          <LiveStat value={releases?.length} suffix={more} label={releases?.length === 1 ? 'release' : 'releases'} />
+        ) : (
+          <LiveStat value={repo?.issues} label={repo?.issues === 1 ? 'open issue' : 'open issues'} />
+        )}
+        <LiveStat label="since the last push">
+          {repo?.pushed ? (
+            <span title={new Date(repo.pushed).toLocaleString('en-GB')}>{shortAgo(repo.pushed, now)}</span>
+          ) : (
+            <span className="opacity-30">–</span>
+          )}
+        </LiveStat>
+      </dl>
     </section>
   )
 }
@@ -357,78 +325,62 @@ function Screen({ feature, duration, className, fit }) {
   )
 }
 
-const SHELL = 'border-[#0b1112] bg-[#0b1112] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45),0_0_0_1px_var(--line)] dark:border-[#1b2527]'
+// Phone, tablet, watch or bare image, with a big shape behind it that changes with every feature.
+const BACKDROPS = ['cookie9', 'clover', 'sunny', 'cookie4', 'flower', 'cookie7']
 
-// Phone, watch or bare image, tilting a little towards the cursor.
-function Device({ feature, duration, height }) {
-  const ref = useRef(null)
-  const rx = useSpring(useMotionValue(0), { stiffness: 150, damping: 18 })
-  const ry = useSpring(useMotionValue(0), { stiffness: 150, damping: 18 })
+function Device({ feature, index, duration, height }) {
   const frame = feature.frame ?? 'phone'
-
-  const onMove = (e) => {
-    if (e.pointerType !== 'mouse') return
-    const r = ref.current.getBoundingClientRect()
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 14)
-    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 10)
-  }
-  const reset = () => {
-    rx.set(0)
-    ry.set(0)
-  }
-
   return (
-    <div
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={reset}
-      className={`relative flex items-center justify-center [perspective:1200px] ${height}`}
-    >
-      <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--dot)_1px,transparent_1.2px)] [background-size:18px_18px] [mask-image:radial-gradient(closest-side,#000,transparent)]" />
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.div
-          key={frame}
-          style={{ rotateX: rx, rotateY: ry }}
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-          className="relative"
-        >
-          {frame === 'phone' && (
-            <div className={`relative aspect-[9/19.5] w-[230px] rounded-[2.6rem] border-[7px] sm:w-[270px] ${SHELL}`}>
-              <div className="relative h-full w-full overflow-hidden rounded-[2.1rem] bg-surface-2">
+    <div className={`relative flex items-center justify-center ${height}`}>
+      <Shape
+        name={BACKDROPS[index % BACKDROPS.length]}
+        turn={index * 50}
+        color="color-mix(in oklab, var(--accent) 24%, var(--bg))"
+        stiffness={110}
+        className="absolute! w-[min(100%,40rem)]"
+      />
+      <Tilt strength={12} className="relative flex w-full justify-center *:flex *:w-full *:justify-center">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={frame}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+            className="flex w-full justify-center"
+          >
+            {frame === 'phone' && (
+              <DeviceFrame frame="phone" className="w-[16rem] sm:w-[18.5rem]">
                 <Screen feature={feature} duration={duration} fit="scroll" className="absolute inset-x-0 top-0 w-full" />
-              </div>
-              <span className="pointer-events-none absolute inset-0 rounded-[2.1rem] bg-[linear-gradient(115deg,rgb(255_255_255/0.12),transparent_35%)]" />
-            </div>
-          )}
-          {frame === 'watch' && (
-            <div className="relative">
-              <span className={`absolute top-1/2 -right-2.5 h-12 w-3 -translate-y-1/2 rounded-r-md ${SHELL}`} />
-              <div className={`relative size-[240px] overflow-hidden rounded-full border-[12px] sm:size-[280px] ${SHELL}`}>
+              </DeviceFrame>
+            )}
+            {frame === 'tablet' && (
+              <DeviceFrame frame="tablet" className="w-full">
                 <Screen feature={feature} duration={duration} className="absolute inset-0 size-full object-cover" />
-              </div>
-            </div>
-          )}
-          {frame === 'plain' && (
-            <div className="relative grid w-[min(440px,82vw)] place-items-center">
+              </DeviceFrame>
+            )}
+            {frame === 'watch' && (
+              <DeviceFrame frame="watch" className="w-[17rem] sm:w-[20rem]">
+                <Screen feature={feature} duration={duration} className="absolute inset-0 size-full object-cover" />
+              </DeviceFrame>
+            )}
+            {frame === 'plain' && (
               <Screen
                 feature={feature}
                 duration={duration}
-                className="max-h-[400px] w-full rounded-[18px] object-contain drop-shadow-[0_24px_40px_rgb(0_0_0/0.3)]"
+                className="max-h-[30rem] w-full max-w-[46rem] rounded-[1.5rem] object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.35)]"
               />
-            </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </Tilt>
     </div>
   )
 }
 
 const FEATURE_TIME = 6500
 
-// Feature list next to a device. It moves on by itself while in view; hovering pauses it.
+// Features next to a device. It moves on by itself while in view; hovering pauses it.
 function FeatureShowcase({ features }) {
   const ref = useRef(null)
   const [active, setActive] = useState(0)
@@ -437,40 +389,33 @@ function FeatureShowcase({ features }) {
   const reduce = useReducedMotion()
   const running = inView && !paused && !reduce
   const next = () => setActive((a) => (a + 1) % features.length)
+  const frames = features.map((f) => f.frame ?? 'phone')
+  const tall = frames.includes('phone')
 
   return (
-    <div ref={ref} className="grid items-center gap-10 md:grid-cols-12 md:gap-10">
-      <div className="md:order-2 md:col-span-5">
+    <div ref={ref} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+      <div className="min-w-0 lg:order-2 lg:col-span-7">
         <Device
           feature={features[active]}
+          index={active}
           duration={FEATURE_TIME}
-          height={features.some((f) => (f.frame ?? 'phone') === 'phone') ? 'h-[540px] sm:h-[620px]' : 'h-[340px] sm:h-[460px]'}
+          height={tall ? 'h-[36rem] sm:h-[42rem]' : 'h-[min(24rem,82vw)] sm:h-[34rem] lg:h-[38rem]'}
         />
       </div>
-      <ol className="md:col-span-7" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
+      <ol className="grid gap-2 lg:col-span-5" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
         {features.map((f, i) => {
           const on = i === active
           return (
-            <li key={f.title} className="border-t border-line last:border-b">
+            <li key={f.title}>
               <button
                 type="button"
                 onClick={() => setActive(i)}
-                onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
                 aria-expanded={on}
-                className="group relative w-full py-5 text-left"
+                className={`relative w-full overflow-hidden px-6 py-5 text-left transition-[border-radius,background-color,color] duration-500 ease-[var(--ease-spring)] sm:px-8 ${
+                  on ? 'rounded-[2.25rem] bg-ink text-bg' : 'rounded-2xl hover:bg-surface-2'
+                }`}
               >
-                <span className="flex items-baseline gap-4">
-                  <span className={`font-mono text-xs transition-colors ${on ? 'text-accent' : 'text-muted'}`}>
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span
-                    className={`text-xl font-semibold tracking-tight transition-colors duration-300 md:text-2xl ${
-                      on ? 'text-ink' : 'text-muted group-hover:text-ink'
-                    }`}
-                  >
-                    {f.title}
-                  </span>
-                </span>
+                <span className="block text-[clamp(1.35rem,2vw,1.9rem)] leading-tight font-semibold">{f.title}</span>
                 <AnimatePresence initial={false}>
                   {on && (
                     <motion.span
@@ -480,20 +425,19 @@ function FeatureShowcase({ features }) {
                       transition={{ duration: 0.45, ease: EASE }}
                       className="block overflow-hidden"
                     >
-                      <span className="block max-w-lg pt-2 pl-9 leading-relaxed text-muted">{f.text}</span>
+                      <span className="block max-w-lg pt-2 text-lg leading-relaxed opacity-85">{f.text}</span>
+                      {!reduce && (
+                        <span className="mt-4 mb-1 block h-1.5 overflow-hidden rounded-full bg-bg/20">
+                          <span
+                            onAnimationEnd={next}
+                            className="block h-full origin-left rounded-full bg-bg [animation:feature-progress_linear_forwards]"
+                            style={{ animationDuration: `${FEATURE_TIME}ms`, animationPlayState: running ? 'running' : 'paused' }}
+                          />
+                        </span>
+                      )}
                     </motion.span>
                   )}
                 </AnimatePresence>
-                {on && !reduce && (
-                  <span className="absolute inset-x-0 -bottom-px h-px overflow-hidden">
-                    <span
-                      key={active}
-                      onAnimationEnd={next}
-                      className="block h-full origin-left bg-accent [animation:feature-progress_linear_forwards]"
-                      style={{ animationDuration: `${FEATURE_TIME}ms`, animationPlayState: running ? 'running' : 'paused' }}
-                    />
-                  </span>
-                )}
               </button>
             </li>
           )
@@ -503,27 +447,29 @@ function FeatureShowcase({ features }) {
   )
 }
 
+function Feature({ feature, index }) {
+  const [on, setOn] = useState(false)
+  const shape = BACKDROPS[index % BACKDROPS.length]
+  return (
+    <li
+      onPointerEnter={() => setOn(true)}
+      onPointerLeave={() => setOn(false)}
+      className="flex flex-col rounded-[2.25rem] bg-surface p-7 transition-[border-radius] duration-500 ease-[var(--ease-spring)] hover:rounded-[4rem_2.25rem_4rem_2.25rem] sm:p-8"
+    >
+      <Shape name={on ? BACKDROPS[(index + 2) % BACKDROPS.length] : shape} turn={on ? 90 : 0} color="var(--accent)" className="w-16" />
+      <h3 className="mt-10 text-[1.7rem] leading-tight font-semibold">{feature.title}</h3>
+      <p className="mt-2 text-lg leading-relaxed text-muted">{feature.text}</p>
+    </li>
+  )
+}
+
 function FeatureGrid({ features }) {
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
       {features.map((f, i) => (
-        <motion.li
-          key={f.title}
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-          transition={{ duration: 0.8, delay: (i % 3) * 0.08, ease: EASE }}
-        >
-          <GlowCard className="group h-full p-7">
-            <span className="relative font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</span>
-            <h3 className="relative mt-8 text-xl font-semibold tracking-tight transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1">
-              {f.title}
-            </h3>
-            <p className="relative mt-2 leading-relaxed text-muted">{f.text}</p>
-          </GlowCard>
-        </motion.li>
+        <Feature key={f.title} feature={f} index={i} />
       ))}
-    </ol>
+    </ul>
   )
 }
 
@@ -557,25 +503,23 @@ function Cycle({ words }) {
   )
 }
 
-function Spec({ spec, index }) {
+function Spec({ spec }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-10%' })
   return (
-    <Reveal delay={index * 0.06}>
-      <div ref={ref} className="group border-t border-line pt-5">
-        <div className="font-display text-5xl leading-[1.1] font-semibold tracking-tight transition-[font-variation-settings,color] duration-500 group-hover:text-accent group-hover:[font-variation-settings:'wght'_760] md:text-6xl">
-          {typeof spec.value === 'number' ? <RollingNumber value={inView ? spec.value : 0} /> : spec.value}
-          {spec.suffix && <span className="text-[0.55em] text-muted">{spec.suffix}</span>}
-        </div>
-        <div className="mt-1 text-sm font-medium">{spec.label}</div>
-        {spec.cycle && (
-          <div className="mt-3 font-mono text-xs text-accent">
-            <Cycle words={spec.cycle} />
-          </div>
-        )}
-        <p className="mt-2 max-w-60 text-sm leading-relaxed text-muted">{spec.note}</p>
+    <div ref={ref} className="@container min-w-0">
+      <div className="font-display text-[clamp(2.6rem,min(6vw,24cqw),6rem)] leading-none font-black whitespace-nowrap">
+        {typeof spec.value === 'number' ? <RollingNumber value={inView ? spec.value : 0} /> : spec.value}
+        {spec.suffix && <span className="text-[0.55em]">{spec.suffix}</span>}
       </div>
-    </Reveal>
+      <div className="mt-2 text-xl leading-tight font-semibold">{spec.label}</div>
+      {spec.cycle && (
+        <div className="mt-2 text-lg font-semibold">
+          <Cycle words={spec.cycle} />
+        </div>
+      )}
+      <p className="mt-2 max-w-72 text-base leading-relaxed opacity-80">{spec.note}</p>
+    </div>
   )
 }
 
@@ -583,7 +527,7 @@ function Skeleton({ rows = 3 }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-12 animate-pulse rounded-2xl bg-surface-2" style={{ animationDelay: `${i * 120}ms` }} />
+        <div key={i} className="h-14 animate-pulse rounded-3xl bg-surface-2" style={{ animationDelay: `${i * 120}ms` }} />
       ))}
     </div>
   )
@@ -591,7 +535,7 @@ function Skeleton({ rows = 3 }) {
 
 function Unavailable({ project }) {
   return (
-    <p className="text-sm text-muted">
+    <p className="text-lg">
       GitHub didn't answer just now.{' '}
       <a href={project.github} target="_blank" rel="noreferrer" className="text-ink underline decoration-accent/40 underline-offset-4">
         See it on GitHub
@@ -604,87 +548,70 @@ function Releases({ project, releases }) {
   const now = useNow(30_000)
   const list = releases.data
   const latest = latestRelease(list)
-  const { install } = project.page
+  const { install, open } = project.page
 
   return (
-    <GlowCard className="flex h-full flex-col p-6 md:p-8">
-      <div className="relative flex items-baseline justify-between gap-4">
-        <h3 className="text-sm text-muted">{latest || !install ? 'Latest release' : 'Install'}</h3>
-        {latest && <span className="font-mono text-[11px] text-muted">{timeAgo(latest.at, now)}</span>}
-      </div>
+    <div className="flex h-full flex-col rounded-[2.5rem] bg-surface p-6 sm:p-9">
       {latest ? (
         <>
-          <a
-            href={latest.url}
-            target="_blank"
-            rel="noreferrer"
-            className="relative mt-2 inline-block font-display text-5xl font-semibold tracking-tight transition-colors hover:text-accent"
-          >
+          <a href={latest.url} target="_blank" rel="noreferrer" className="self-start font-display text-[clamp(2.6rem,6vw,5rem)] leading-none font-black break-all hover:text-accent">
             {latest.tag}
           </a>
-          {!latest.assets.length && <p className="relative mt-2 text-sm text-muted">Source only, no files attached.</p>}
-          <ul className="relative mt-6 space-y-2">
-            {latest.assets.map((a) => (
-              <li key={a.name}>
-                <a
-                  href={a.url}
-                  className="group flex items-center gap-3 rounded-2xl border border-line bg-bg/50 px-4 py-3 transition-colors hover:border-accent/50"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-bg">
-                    <Download className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-mono text-[13px]">{a.name}</span>
-                    <span className="block font-mono text-[11px] text-muted">
-                      {formatSize(a.size)} · {a.downloads.toLocaleString('en-US')} downloads
+          <p className="mt-2 text-lg">
+            Released {timeAgo(latest.at, now)}
+            {!latest.assets.length && ', source only'}
+          </p>
+          {latest.assets.length > 0 && (
+            <ul className="mt-6 space-y-2">
+              {latest.assets.map((a) => (
+                <li key={a.name}>
+                  <a
+                    href={a.url}
+                    className="group flex items-center gap-4 rounded-3xl bg-bg p-3 pr-5 transition-[border-radius,background-color,color] duration-500 ease-[var(--ease-spring)] hover:rounded-xl hover:bg-ink hover:text-bg"
+                  >
+                    <Shape name="cookie6" color="var(--accent)" className="w-13 shrink-0 text-bg">
+                      <Download className="size-5" />
+                    </Shape>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{a.name}</span>
+                      <span className="block text-[15px] opacity-80">
+                        {formatSize(a.size)}, {a.downloads.toLocaleString('en-US')} {a.downloads === 1 ? 'download' : 'downloads'}
+                      </span>
                     </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       ) : list && !list.length ? (
-        <p className="relative mt-2 text-sm text-muted">{install ? 'No releases. It installs from source:' : 'No releases yet.'}</p>
+        <p className="text-xl font-semibold">
+          {open ? 'Nothing to install. It runs in the browser.' : install ? 'No releases yet. Install it from source:' : 'No releases yet.'}
+        </p>
       ) : releases.error ? (
-        <div className="relative mt-4">
-          <Unavailable project={project} />
-        </div>
+        <Unavailable project={project} />
       ) : (
-        <div className="relative mt-4">
-          <Skeleton rows={2} />
-        </div>
+        <Skeleton rows={2} />
       )}
 
       {install && (
-        <div className="relative mt-6 space-y-4">
+        <div className="mt-7 space-y-5">
           {install.map((step) => (
             <CodeBlock key={step.label} label={step.label} code={step.code} />
           ))}
         </div>
       )}
 
-      <dl className="relative mt-8 grid gap-x-6 gap-y-2 border-t border-line pt-5 text-sm sm:grid-cols-[auto_1fr]">
-        {project.page.requirements?.map(([k, v]) => (
+      <dl className="mt-8 grid gap-x-8 gap-y-1 text-lg sm:grid-cols-[auto_1fr] sm:gap-y-2">
+        {[...(project.page.requirements ?? []), ...(project.page.license ? [['License', project.page.license]] : [])].map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="text-muted">{k}</dt>
-            <dd>{v}</dd>
+            <dt className="mt-2 font-semibold sm:mt-0">{k}</dt>
+            <dd className="text-muted">{v}</dd>
           </div>
         ))}
-        {project.page.license && (
-          <div className="contents">
-            <dt className="text-muted">License</dt>
-            <dd>{project.page.license}</dd>
-          </div>
-        )}
       </dl>
-      {project.page.note && (
-        <p className="relative mt-6 flex gap-3 rounded-2xl bg-accent-soft p-4 text-sm leading-relaxed">
-          <Shield className="mt-0.5 size-4 shrink-0 text-accent" />
-          {project.page.note}
-        </p>
-      )}
-    </GlowCard>
+      {project.page.note && <p className="mt-7 rounded-3xl bg-accent-soft p-5 leading-relaxed">{project.page.note}</p>}
+    </div>
   )
 }
 
@@ -693,38 +620,33 @@ function Commits({ project, commits }) {
   const list = commits.data
 
   return (
-    <div className="flex h-full flex-col px-1 py-2 md:px-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-sm text-muted">Recent commits</h3>
-        <a href={`${project.github}/commits`} target="_blank" rel="noreferrer" className="font-mono text-[11px] text-muted hover:text-ink">
-          all →
-        </a>
-      </div>
+    <div className="py-2 lg:px-4">
+      <h3 className="text-[clamp(1.6rem,2.4vw,2.2rem)] leading-tight font-semibold">What changed lately</h3>
       {list ? (
-        <ol className="relative mt-6 border-l border-line">
-          {list.map((c, i) => (
-            <motion.li
-              key={c.sha}
-              initial={{ opacity: 0, x: -10 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.07, duration: 0.6, ease: EASE }}
-              className="group relative pb-6 pl-6 last:pb-0"
-            >
-              <span
-                className={`absolute top-1.5 -left-[5px] size-[9px] rounded-full border-2 border-bg transition-transform duration-300 group-hover:scale-150 ${
-                  i === 0 ? 'bg-accent' : 'bg-muted/50 group-hover:bg-accent'
-                }`}
-              />
-              <a href={c.url} target="_blank" rel="noreferrer" className="block">
-                <span className="line-clamp-2 leading-snug transition-colors group-hover:text-accent">{c.message}</span>
-                <span className="mt-1 block font-mono text-[11px] text-muted">
-                  {c.sha} · {timeAgo(c.at, now)}
-                </span>
-              </a>
-            </motion.li>
-          ))}
-        </ol>
+        <>
+          <ol className="mt-6 grid gap-1">
+            {list.map((c, i) => (
+              <li key={c.sha}>
+                <a
+                  href={c.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group -mx-3 flex gap-4 rounded-3xl p-3 transition-colors hover:bg-surface-2"
+                >
+                  <Shape name={i ? 'circle' : 'sunny'} color={i ? 'var(--line)' : 'var(--accent)'} className="mt-1 w-5 shrink-0 self-start" />
+                  <span className="min-w-0">
+                    <span className="line-clamp-2 text-lg leading-snug font-medium">{c.message}</span>
+                    <span className="mt-0.5 block text-[15px] text-muted">{timeAgo(c.at, now)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <a href={`${project.github}/commits`} target="_blank" rel="noreferrer" className="btn btn-quiet mt-5">
+            All commits
+            <ArrowUpRight className="size-5" />
+          </a>
+        </>
       ) : commits.error ? (
         <div className="mt-6">
           <Unavailable project={project} />
@@ -738,28 +660,30 @@ function Commits({ project, commits }) {
   )
 }
 
+// The next project's colours take over the bottom of the page.
 function NextProject({ project }) {
-  const featured = projects.filter((p) => p.slug)
-  const next = featured[(featured.indexOf(project) + 1) % featured.length]
-  if (next === project) return null
+  const pages = projects.filter((p) => p.slug)
+  const next = pages[(pages.indexOf(project) + 1) % pages.length]
+  const [on, setOn] = useState(false)
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+    <section style={worldStyle(next.world)} className="world relative overflow-hidden rounded-t-[2.5rem] lg:rounded-t-[4rem]">
       <Link
         to={`/${next.slug}`}
-        className="group relative block overflow-hidden rounded-[36px] border border-line bg-surface px-6 py-12 sm:px-10 md:px-16 md:py-16"
+        onPointerEnter={() => setOn(true)}
+        onPointerLeave={() => setOn(false)}
+        className="gutter block pt-12 lg:pt-20"
       >
-        <span className="text-sm text-muted">Next project</span>
-        <span className="mt-2 flex items-center justify-between gap-6">
-          <span className="text-[clamp(3rem,11vw,7.5rem)] leading-[0.95] font-semibold tracking-[-0.045em] transition-[color,transform] duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:text-accent">
-            {next.name}
+        <span className="flex items-end justify-between gap-6">
+          <span className="max-w-2xl text-[clamp(1.35rem,2.2vw,2.2rem)] leading-tight font-semibold">
+            Next: {next.page.tagline}
           </span>
-          <span className="grid size-14 shrink-0 place-items-center rounded-full border border-line transition-all duration-500 ease-[var(--ease-out-expo)] group-hover:border-accent group-hover:bg-accent group-hover:text-bg md:size-20">
-            <ArrowRight className="size-6 transition-transform duration-500 group-hover:translate-x-1 md:size-7" />
-          </span>
+          <Shape name={on ? 'cookie9' : 'circle'} turn={on ? 120 : 0} color="var(--text)" className="w-20 shrink-0 text-bg sm:w-28">
+            <ArrowRight className="size-8 sm:size-11" />
+          </Shape>
         </span>
-        <span className="mt-4 block max-w-lg text-muted">{next.description}</span>
-        <span className="pointer-events-none absolute -right-20 -bottom-24 size-72 rounded-full bg-accent opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-20" />
+        <FitText text={next.name} size={(w) => Math.min(w * 0.3, 380)} grow={1.3} className="mt-6 pt-[0.05em] pb-[0.18em]" />
       </Link>
+      <Footer />
     </section>
   )
 }
@@ -769,7 +693,7 @@ export default function ProjectPage({ project }) {
   const repo = useRepo(repoName)
   const releases = useReleases(repoName)
   const commits = useCommits(repoName)
-  const { features, specs } = project.page
+  const { features, specs, preview } = project.page
   const hasScreens = features?.some((f) => f.screen)
 
   useEffect(() => {
@@ -783,43 +707,36 @@ export default function ProjectPage({ project }) {
   return (
     <>
       <Hero project={project} repo={repo.data} releases={releases.data} />
-      {project.page.preview && <Preview preview={project.page.preview} />}
+      {preview && <Preview preview={preview} />}
 
       {features && (
-        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
-          <Reveal className="mb-10 md:mb-14">
-            <h2 className="text-5xl font-semibold tracking-[-0.03em] md:text-7xl">What it does</h2>
-          </Reveal>
+        <section className="gutter py-16 lg:py-24">
           {hasScreens ? <FeatureShowcase features={features} /> : <FeatureGrid features={features} />}
         </section>
       )}
 
       {specs && (
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
-            {specs.map((spec, i) => (
-              <Spec key={spec.label} spec={spec} index={i} />
+        <section className="gutter bg-ink py-16 text-bg lg:py-24">
+          <div className="grid gap-x-8 gap-y-12 min-[480px]:grid-cols-2 lg:grid-cols-4">
+            {specs.map((spec) => (
+              <Spec key={spec.label} spec={spec} />
             ))}
           </div>
         </section>
       )}
 
-      <section id="install" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-        <Reveal className="mb-10">
-          <h2 className="text-5xl font-semibold tracking-[-0.03em] md:text-7xl">Install & changes</h2>
-        </Reveal>
-        <div className="grid gap-10 md:grid-cols-12">
-          <Reveal className="md:col-span-7">
+      <section id="install" className="gutter py-16 lg:py-24">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <Reveal className="min-w-0 lg:col-span-7">
             <Releases project={project} releases={releases} />
           </Reveal>
-          <Reveal delay={0.1} className="md:col-span-5">
+          <Reveal delay={0.1} className="min-w-0 lg:col-span-5">
             <Commits project={project} commits={commits} />
           </Reveal>
         </div>
       </section>
 
       <NextProject project={project} />
-      <Footer />
     </>
   )
 }

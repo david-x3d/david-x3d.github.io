@@ -1,14 +1,27 @@
 import { useSyncExternalStore } from 'react'
 
-// Colors canvas effects need. Kept in sync with the CSS variables on every theme switch,
-// so a canvas can repaint in the same frame the page changes theme.
-const KEYS = ['accent', 'accent-strong', 'sky', 'warm', 'text', 'muted', 'dot', 'line', 'surface', 'surface-2']
-export const palette = {}
 const listeners = new Set()
 
-export function readPalette() {
-  const styles = getComputedStyle(document.documentElement)
-  for (const key of KEYS) palette[key] = styles.getPropertyValue(`--${key}`).trim()
+// Resolved token colours for canvas drawing, as seen by `el`. Projects have their own colours,
+// so the answer depends on where the canvas sits.
+const KEYS = ['bg', 'text', 'accent', 'sky', 'warm', 'line', 'surface']
+export function readPalette(el) {
+  const probe = document.createElement('span')
+  probe.hidden = true
+  el.parentElement.append(probe)
+  const palette = {}
+  for (const key of KEYS) {
+    probe.style.color = `var(--${key})`
+    palette[key] = getComputedStyle(probe).color
+  }
+  probe.remove()
+  return palette
+}
+
+// The address bar on phones follows the page colour.
+export function syncThemeColor() {
+  const color = getComputedStyle(document.body).backgroundColor
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
 }
 
 export function getTheme() {
@@ -22,8 +35,7 @@ export function setTheme(theme) {
   } catch {
     // Private mode or blocked storage: the switch still works for this visit.
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a0f10' : '#f2f6f5')
-  readPalette()
+  syncThemeColor()
   listeners.forEach((fn) => fn())
 }
 

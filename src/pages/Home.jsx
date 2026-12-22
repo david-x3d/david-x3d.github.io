@@ -4,7 +4,7 @@ import About from '../components/About'
 import Projects from '../components/Projects'
 import Contact from '../components/Contact'
 
-const TITLE = 'davidx3d · Android apps and small tools'
+const TITLE = 'davidx3d · Apps and tools'
 
 export default function Home() {
   useEffect(() => {
@@ -13,8 +13,8 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <About />
       <Projects />
+      <About />
       <Contact />
     </>
   )
